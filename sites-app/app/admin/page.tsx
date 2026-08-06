@@ -78,7 +78,7 @@ async function AdminContent() {
     <main className="admin-shell">
       <header className="admin-header">
         <div>
-          <p className="eyebrow">Private command center</p>
+          <p className="eyebrow">Private analytics</p>
           <h1>Sentinel Keep traffic &amp; requests</h1>
           <p>First-party analytics. Last 30 days unless noted.</p>
         </div>

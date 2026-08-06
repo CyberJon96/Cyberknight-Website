@@ -20,7 +20,7 @@ async function render(pathname = "/") {
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
-    new Request(`https://sentinel-keep-command-center.cyberjon.chatgpt.site${pathname}`, {
+    new Request(`https://sentinel-keep-cybersecurity.cyberjon.chatgpt.site${pathname}`, {
       headers: { accept: "text/html" },
     }),
     { ASSETS: { fetch: fetchAsset } },
@@ -47,11 +47,13 @@ test("server-renders the complete mirrored Sentinel Keep site at the root", asyn
   assert.match(html, /assets\/og\.png/);
   assert.match(html, /assets\/founder\.jpg/);
   assert.match(html, /assets\/favicon\.png/);
+  assert.match(html, /brand-mark brand-mark-image/);
+  assert.match(html, /Jonathan Rothe\. Sentinel Keep Cybersecurity/);
   assert.match(html, /\/css\/styles\.css/);
   assert.match(html, /\/js\/main\.js/);
   assert.match(
     html,
-    /https:\/\/sentinel-keep-command-center\.cyberjon\.chatgpt\.site\/assets\/og\.png/,
+    /https:\/\/sentinel-keep-cybersecurity\.cyberjon\.chatgpt\.site\/assets\/og\.png/,
   );
   assert.ok((html.match(/<section\b/g) ?? []).length >= 10);
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape/);

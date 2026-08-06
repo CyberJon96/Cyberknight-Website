@@ -3,7 +3,7 @@ import Script from "next/script";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sentinel-keep-command-center.cyberjon.chatgpt.site"),
+  metadataBase: new URL("https://sentinel-keep-cybersecurity.cyberjon.chatgpt.site"),
   title: "Sentinel Keep Cybersecurity | Cybersecurity Readiness & GRC",
   description:
     "Practical cybersecurity readiness, GRC advisory, and security roadmaps for growing organizations.",

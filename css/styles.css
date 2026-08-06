@@ -223,7 +223,8 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
   color: var(--text-primary);
 }
 .brand:hover { color: var(--text-primary); }
-.brand-mark { width: 32px; height: 32px; flex-shrink: 0; filter: drop-shadow(0 0 8px rgba(212,169,78,0.35)); }
+.brand-mark { width: 40px; height: 40px; flex-shrink: 0; filter: drop-shadow(0 0 8px rgba(110,168,255,0.28)); }
+.brand-mark-image { display: block; object-fit: contain; }
 .brand-name {
   display: flex;
   flex-direction: column;
@@ -339,17 +340,19 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
   position: relative;
   min-height: 0;
   overflow: hidden;
-  padding: 0 0 6rem;
+  padding: clamp(1.25rem, 3vw, 2.5rem) 0 6rem;
 }
 
 .hero-banner {
   position: relative;
-  width: 100%;
+  width: min(calc(100% - 3rem), 1100px);
   aspect-ratio: 1200 / 630;
-  min-height: 320px;
-  max-height: 760px;
+  margin: 0 auto;
   overflow: hidden;
+  border: 1px solid rgba(140, 165, 220, 0.18);
+  border-radius: clamp(18px, 2vw, 28px);
   background: #030713;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42), 0 0 44px rgba(54, 126, 226, 0.08);
 }
 .hero-banner img {
   width: 100%;
@@ -393,10 +396,10 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
   position: relative;
   z-index: 1;
   width: 100%;
-  margin-top: clamp(-9rem, -12vw, -6rem);
+  margin-top: clamp(-7rem, -8vw, -4.5rem);
 }
 .hero-copy-panel {
-  width: min(calc(100% - 2rem), 1180px);
+  width: min(calc(100% - 4rem), 980px);
   padding: clamp(1.4rem, 3.5vw, 3rem);
   border: 1px solid rgba(140, 165, 220, 0.19);
   border-radius: clamp(22px, 4vw, 34px);
@@ -408,7 +411,8 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
 
 @media (max-width: 720px) {
   .hero-banner {
-    min-height: 360px;
+    width: calc(100% - 1.25rem);
+    min-height: 300px;
     aspect-ratio: 4 / 5;
   }
   .hero-banner img {
@@ -417,7 +421,8 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
   .hero-banner::after {
     background: linear-gradient(180deg, rgba(3, 7, 19, 0.02) 28%, rgba(4, 7, 16, 0.76) 74%, var(--bg-navy) 100%);
   }
-  .hero-layout { margin-top: -4.5rem; }
+  .hero-layout { margin-top: -3.5rem; }
+  .hero-copy-panel { width: calc(100% - 1.25rem); }
 }
 
 .eyebrow {
