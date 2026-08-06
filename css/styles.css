@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Sentinel Keep Cyber Advisory — stylesheet (v3)
+   Sentinel Keep Cybersecurity — stylesheet (v4)
    Gradient navy → near-black theme, scroll-reveal animations, hover
    morphing tiles, spotlight cards, marquee positioning bar.
    Mobile-first; system font stack (no external/paid assets).
@@ -404,11 +404,17 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
   .hero-layout { grid-template-columns: 1.08fr 0.92fr; }
   .hero-emblem { display: block; justify-self: end; position: relative; }
 }
-.hero-emblem img {
+.hero-emblem-art {
   width: min(500px, 41vw);
+  aspect-ratio: 900 / 420;
+  overflow: hidden;
   animation: emblemFloat 7s ease-in-out infinite alternate;
   filter: drop-shadow(0 0 34px rgba(110, 168, 255, 0.28))
           drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55));
+}
+.hero-emblem img {
+  width: 100%;
+  max-width: none;
 }
 .hero-emblem::after {
   content: "";

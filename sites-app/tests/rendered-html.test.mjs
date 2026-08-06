@@ -31,22 +31,29 @@ async function render(pathname = "/") {
   );
 }
 
-test("serves the mirrored Sentinel Keep site at the root", async () => {
+test("server-renders the complete mirrored Sentinel Keep site at the root", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>Sentinel Keep Cyber Advisory/);
+  assert.match(html, /<title>Sentinel Keep Cybersecurity/);
+  assert.match(html, /Cybersecurity compliance guidance for small teams/);
+  assert.match(html, /Practical support/);
+  assert.match(html, /id="packages-heading"/);
+  assert.match(html, /Jonathan Rothe/);
+  assert.match(html, /Open the Readiness Request Form/);
   assert.match(html, /assets\/logo\.png/);
   assert.match(html, /assets\/founder\.jpg/);
-  assert.match(html, /css\/styles\.css/);
-  assert.match(html, /js\/main\.js/);
+  assert.match(html, /\/css\/styles\.css/);
+  assert.match(html, /\/js\/main\.js/);
   assert.match(
     html,
     /https:\/\/sentinel-keep-command-center\.cyberjon\.chatgpt\.site\/assets\/og\.png/,
   );
+  assert.ok((html.match(/<section\b/g) ?? []).length >= 10);
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape/);
+  assert.doesNotMatch(html, /Sentinel Keep Cyber Advisory/);
 });
 
 test("packages the original site assets", async () => {

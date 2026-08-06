@@ -28,32 +28,6 @@ const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
-    if (url.pathname === "/" || url.pathname === "/index.html") {
-      const staticUrl = new URL("/sentinel-keep.html", request.url);
-      const staticResponse = await env.ASSETS.fetch(new Request(staticUrl, request));
-
-      if (staticResponse.ok) {
-        let html = await staticResponse.text();
-        html = html
-          .replace('content="/assets/og.png"', `content="${url.origin}/assets/og.png"`)
-          .replace('content="/assets/og.png"', `content="${url.origin}/assets/og.png"`);
-
-        const headers = new Headers(staticResponse.headers);
-        headers.set("content-type", "text/html; charset=utf-8");
-        headers.set("x-content-type-options", "nosniff");
-        headers.set("referrer-policy", "strict-origin-when-cross-origin");
-        return new Response(html, { status: 200, headers });
-      }
-    }
-
-    if (
-      url.pathname.startsWith("/assets/") ||
-      url.pathname.startsWith("/css/") ||
-      url.pathname.startsWith("/js/")
-    ) {
-      return env.ASSETS.fetch(request);
-    }
-
     if (url.pathname === "/_vinext/image") {
       const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
       return handleImageOptimization(request, {

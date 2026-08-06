@@ -1,6 +1,6 @@
-# Sentinel Keep Cyber Advisory — Website
+# Sentinel Keep Cybersecurity — Website
 
-A polished single-page marketing site for Sentinel Keep Cyber Advisory, a remote-first
+A polished single-page marketing site for Sentinel Keep Cybersecurity, a remote-first
 cybersecurity readiness and GRC advisory practice. The site uses plain HTML, CSS, and
 JavaScript with no framework or build step.
 
@@ -63,7 +63,7 @@ after the certificate is issued.
 
 ## Brand and content boundaries
 
-Use the full name **Sentinel Keep Cyber Advisory** in formal contexts and **Sentinel
+Use the full name **Sentinel Keep Cybersecurity** in formal contexts and **Sentinel
 Keep** in short copy. The preferred descriptor is **Cybersecurity & GRC Advisory**.
 
 The site intentionally avoids claims of guaranteed compliance, legal advice, formal

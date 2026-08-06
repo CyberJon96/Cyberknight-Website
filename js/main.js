@@ -1,4 +1,4 @@
-// Sentinel Keep Cyber Advisory — site behavior
+// Sentinel Keep Cybersecurity — site behavior
 // No frameworks, no external requests. Responsibilities:
 //   1) mobile nav toggle          4) scroll-reveal animations (IntersectionObserver)
 //   2) sticky header state        5) mouse-tracking spotlight on cards
