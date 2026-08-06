@@ -42,9 +42,11 @@ test("server-renders the complete mirrored Sentinel Keep site at the root", asyn
   assert.match(html, /Practical support/);
   assert.match(html, /id="packages-heading"/);
   assert.match(html, /Jonathan Rothe/);
-  assert.match(html, /Open the Readiness Request Form/);
-  assert.match(html, /assets\/logo\.png/);
+  assert.match(html, /id="requestForm"/);
+  assert.match(html, /Send readiness request/);
+  assert.match(html, /assets\/og\.png/);
   assert.match(html, /assets\/founder\.jpg/);
+  assert.match(html, /assets\/favicon\.png/);
   assert.match(html, /\/css\/styles\.css/);
   assert.match(html, /\/js\/main\.js/);
   assert.match(
@@ -54,18 +56,23 @@ test("server-renders the complete mirrored Sentinel Keep site at the root", asyn
   assert.ok((html.match(/<section\b/g) ?? []).length >= 10);
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape/);
   assert.doesNotMatch(html, /Sentinel Keep Cyber Advisory/);
+  assert.doesNotMatch(html, /docs\.google\.com\/forms/);
+  assert.doesNotMatch(html, /IT Innovation/);
 });
 
 test("packages the original site assets", async () => {
-  const [css, script, logo, founder, socialCard] = await Promise.all([
+  const [css, script, founder, socialCard, favicon, migration] = await Promise.all([
     readFile(new URL("../dist/client/css/styles.css", import.meta.url)),
     readFile(new URL("../dist/client/js/main.js", import.meta.url)),
-    readFile(new URL("../dist/client/assets/logo.png", import.meta.url)),
     readFile(new URL("../dist/client/assets/founder.jpg", import.meta.url)),
     readFile(new URL("../dist/client/assets/og.png", import.meta.url)),
+    readFile(new URL("../dist/client/assets/favicon.png", import.meta.url)),
+    readFile(new URL("../dist/.openai/drizzle/0000_zippy_prowler.sql", import.meta.url), "utf8"),
   ]);
 
-  for (const asset of [css, script, logo, founder, socialCard]) {
+  for (const asset of [css, script, founder, socialCard, favicon]) {
     assert.ok(asset.length > 0);
   }
+  assert.match(migration, /CREATE TABLE `analytics_events`/);
+  assert.match(migration, /CREATE TABLE `lead_requests`/);
 });

@@ -8,8 +8,9 @@ export const metadata: Metadata = {
   description:
     "Practical cybersecurity readiness, GRC advisory, and security roadmaps for growing organizations.",
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: "/assets/favicon.png",
+    shortcut: "/assets/favicon.png",
+    apple: "/assets/favicon.png",
   },
   openGraph: {
     title: "Sentinel Keep Cybersecurity",
@@ -34,6 +35,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="js">
       <head>
+        {/* eslint-disable-next-line @next/next/no-css-tags -- synced canonical site stylesheet */}
         <link rel="stylesheet" href="/css/styles.css" />
       </head>
       <body>

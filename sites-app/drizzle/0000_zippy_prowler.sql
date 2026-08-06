@@ -1,0 +1,75 @@
+CREATE TABLE `analytics_events` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`created_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	`event_type` text NOT NULL,
+	`path` text DEFAULT '/' NOT NULL,
+	`section` text,
+	`label` text,
+	`session_id` text NOT NULL,
+	`visitor_id` text,
+	`referrer` text,
+	`utm_source` text,
+	`utm_medium` text,
+	`utm_campaign` text,
+	`utm_content` text,
+	`utm_term` text,
+	`screen_width` integer,
+	`screen_height` integer,
+	`viewport_width` integer,
+	`viewport_height` integer,
+	`language` text,
+	`client_timezone` text,
+	`color_scheme` text,
+	`connection_type` text,
+	`device_memory` integer,
+	`hardware_concurrency` integer,
+	`touch_capable` integer,
+	`do_not_track` integer,
+	`is_bot` integer,
+	`user_agent` text,
+	`ip_hash` text,
+	`country` text,
+	`region` text,
+	`city` text,
+	`postal_code` text,
+	`edge_timezone` text,
+	`asn` integer,
+	`as_organization` text,
+	`colo` text,
+	`cf_ray` text
+);
+--> statement-breakpoint
+CREATE INDEX `idx_analytics_created_at` ON `analytics_events` (`created_at`);--> statement-breakpoint
+CREATE INDEX `idx_analytics_event_created` ON `analytics_events` (`event_type`,`created_at`);--> statement-breakpoint
+CREATE INDEX `idx_analytics_session` ON `analytics_events` (`session_id`);--> statement-breakpoint
+CREATE INDEX `idx_analytics_visitor` ON `analytics_events` (`visitor_id`);--> statement-breakpoint
+CREATE TABLE `lead_requests` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`created_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	`status` text DEFAULT 'new' NOT NULL,
+	`name` text NOT NULL,
+	`email` text NOT NULL,
+	`company` text NOT NULL,
+	`website` text,
+	`help_type` text NOT NULL,
+	`trigger` text NOT NULL,
+	`deadline` text,
+	`consent` integer DEFAULT false NOT NULL,
+	`source_path` text DEFAULT '/' NOT NULL,
+	`session_id` text,
+	`visitor_id` text,
+	`referrer` text,
+	`utm_source` text,
+	`utm_medium` text,
+	`utm_campaign` text,
+	`user_agent` text,
+	`ip_hash` text,
+	`country` text,
+	`region` text,
+	`city` text,
+	`email_status` text DEFAULT 'pending' NOT NULL,
+	`email_error` text
+);
+--> statement-breakpoint
+CREATE INDEX `idx_leads_created_at` ON `lead_requests` (`created_at`);--> statement-breakpoint
+CREATE INDEX `idx_leads_status_created` ON `lead_requests` (`status`,`created_at`);

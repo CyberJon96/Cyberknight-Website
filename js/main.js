@@ -1,8 +1,8 @@
 // Sentinel Keep Cybersecurity — site behavior
-// No frameworks, no external requests. Responsibilities:
+// Lightweight, first-party behavior and telemetry. Responsibilities:
 //   1) mobile nav toggle          4) scroll-reveal animations (IntersectionObserver)
 //   2) sticky header state        5) mouse-tracking spotlight on cards
-//   3) scroll progress bar        6) founder photo fallback + footer year
+//   3) scroll progress bar        6) native request form + private first-party analytics
 
 (function () {
   "use strict";
@@ -103,6 +103,185 @@
   var yearEl = document.getElementById("year");
   if (yearEl) {
     yearEl.textContent = new Date().getFullYear();
+  }
+
+  // ---- Privacy-conscious first-party analytics ----
+  var isHosted = window.location.protocol === "https:" || window.location.hostname === "localhost";
+  var doNotTrack = navigator.doNotTrack === "1" || window.doNotTrack === "1";
+  var analyticsUrl = "/api/analytics";
+
+  function getOrCreateId(storage, key) {
+    try {
+      var existing = storage.getItem(key);
+      if (existing) return existing;
+      var created = typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : "sk-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      storage.setItem(key, created);
+      return created;
+    } catch {
+      return "sk-session-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+    }
+  }
+
+  var sessionId = getOrCreateId(window.sessionStorage, "sentinelKeepSessionId");
+  var visitorId = doNotTrack ? "" : getOrCreateId(window.localStorage, "sentinelKeepVisitorId");
+  var query = new URLSearchParams(window.location.search);
+  var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+
+  function analyticsPayload(eventType, detail) {
+    return Object.assign({
+      eventType: eventType,
+      path: window.location.pathname,
+      sessionId: sessionId,
+      visitorId: visitorId || null,
+      referrer: document.referrer || null,
+      utmSource: query.get("utm_source"),
+      utmMedium: query.get("utm_medium"),
+      utmCampaign: query.get("utm_campaign"),
+      utmContent: query.get("utm_content"),
+      utmTerm: query.get("utm_term"),
+      screenWidth: window.screen.width,
+      screenHeight: window.screen.height,
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+      language: navigator.language,
+      clientTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      colorScheme: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+      connectionType: connection && connection.effectiveType ? connection.effectiveType : null,
+      deviceMemory: navigator.deviceMemory || null,
+      hardwareConcurrency: navigator.hardwareConcurrency || null,
+      touchCapable: navigator.maxTouchPoints > 0,
+      doNotTrack: doNotTrack
+    }, detail || {});
+  }
+
+  function track(eventType, detail) {
+    if (!isHosted) return;
+    var body = JSON.stringify(analyticsPayload(eventType, detail));
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(analyticsUrl, new Blob([body], { type: "application/json" }));
+      return;
+    }
+    fetch(analyticsUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: body,
+      keepalive: true
+    }).catch(function () {});
+  }
+
+  track("page_view");
+
+  if ("IntersectionObserver" in window) {
+    var viewedSections = new Set();
+    var sectionObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var sectionId = entry.target.id || entry.target.getAttribute("aria-labelledby") || "unnamed";
+        if (viewedSections.has(sectionId)) return;
+        viewedSections.add(sectionId);
+        track("section_view", { section: sectionId });
+        sectionObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.35 });
+    document.querySelectorAll("main section").forEach(function (section) {
+      sectionObserver.observe(section);
+    });
+  }
+
+  document.querySelectorAll("a.btn, .nav-cta, a[href^='mailto:']").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var isEmail = link.getAttribute("href").indexOf("mailto:") === 0;
+      track(isEmail ? "email_click" : "cta_click", {
+        label: (link.textContent || link.getAttribute("aria-label") || "link").trim().slice(0, 180)
+      });
+    });
+  });
+
+  // ---- Native readiness request form ----
+  var requestForm = document.getElementById("requestForm");
+  var formStatus = document.getElementById("formStatus");
+  var formStartedAt = Date.now();
+  var formStartedTracked = false;
+
+  function setFormStatus(message, state) {
+    if (!formStatus) return;
+    formStatus.textContent = message;
+    formStatus.className = "form-status" + (state ? " is-" + state : "");
+  }
+
+  if (requestForm) {
+    requestForm.addEventListener("input", function () {
+      if (!formStartedTracked) {
+        formStartedTracked = true;
+        track("form_start", { section: "contact" });
+      }
+    }, { once: true });
+
+    requestForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!requestForm.checkValidity()) {
+        requestForm.reportValidity();
+        setFormStatus("Please complete the required fields.", "error");
+        return;
+      }
+      if (!isHosted) {
+        setFormStatus("The secure form works on the hosted site. For this local copy, email Jonathan directly.", "error");
+        return;
+      }
+
+      var submitButton = requestForm.querySelector("button[type='submit']");
+      if (submitButton) submitButton.disabled = true;
+      setFormStatus("Encrypting and sending your request…", "working");
+      track("form_submit", { section: "contact" });
+
+      var formData = new FormData(requestForm);
+      var payload = {
+        name: formData.get("name"),
+        email: formData.get("email"),
+        company: formData.get("company"),
+        website: formData.get("website"),
+        helpType: formData.get("helpType"),
+        trigger: formData.get("trigger"),
+        deadline: formData.get("deadline"),
+        websiteConfirm: formData.get("websiteConfirm"),
+        consent: formData.get("consent") === "on",
+        startedAt: formStartedAt,
+        sourcePath: window.location.pathname,
+        sessionId: sessionId,
+        visitorId: visitorId || null,
+        referrer: document.referrer || null,
+        utmSource: query.get("utm_source"),
+        utmMedium: query.get("utm_medium"),
+        utmCampaign: query.get("utm_campaign")
+      };
+
+      fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+        .then(function (response) {
+          return response.json().then(function (data) {
+            if (!response.ok) throw new Error(data.error || "Unable to send your request.");
+            return data;
+          });
+        })
+        .then(function () {
+          requestForm.reset();
+          formStartedAt = Date.now();
+          setFormStatus("Request received. Jonathan will follow up by email.", "success");
+          track("form_success", { section: "contact" });
+        })
+        .catch(function (error) {
+          setFormStatus(error.message || "Unable to send. Please email Jonathan directly.", "error");
+          track("form_error", { section: "contact", label: "submission_failed" });
+        })
+        .finally(function () {
+          if (submitButton) submitButton.disabled = false;
+        });
+    });
   }
 
 })();

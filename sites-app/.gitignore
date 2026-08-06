@@ -45,3 +45,4 @@ yarn-error.log*
 /public/js/
 /public/sentinel-keep.html
 /app/generated-site.ts
+*.tsbuildinfo

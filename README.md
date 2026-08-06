@@ -15,7 +15,9 @@ sentinel-keep-site/
 │   └── main.js
 ├── assets/
 │   ├── founder.jpg
+│   ├── favicon.png
 │   ├── logo.png
+│   ├── og.png
 │   └── originals/
 │       ├── founder.png
 │       └── sentinel-keep-logo.png
@@ -34,8 +36,8 @@ Then visit `http://localhost:8000`.
 
 ## Contact workflow
 
-The primary call to action opens a Google Form owned by
-`jonathan.e.j.rothe@gmail.com`. The form asks for:
+The primary call to action is a native readiness-request form hosted by ChatGPT Sites.
+It asks for:
 
 - Name
 - Work email
@@ -43,12 +45,17 @@ The primary call to action opens a Google Form owned by
 - The security or compliance trigger
 - Any deadline or triggering event
 
-Direct email links also use `jonathan.e.j.rothe@gmail.com` with a prefilled subject.
-The site does not collect or store form submissions itself.
+Requests are stored in the Sites database and displayed in the owner-only `/admin`
+dashboard. Direct email links use `jonathan.e.j.rothe@gmail.com` with a prefilled
+subject. Automatic email alerts use Resend when its runtime credentials are configured.
+The form and dashboard require the Sites deployment; the plain static copy remains a
+visual fallback.
 
 ## Images
 
-- `assets/logo.png` is the optimized 900 × 600 transparent logo used in the hero.
+- `assets/og.png` is the full-width hero banner and social-sharing image.
+- `assets/favicon.png` is the square cyber-shield browser icon.
+- `assets/logo.png` is the previous transparent logo retained as a source asset.
 - `assets/originals/sentinel-keep-logo.png` is the supplied full-resolution source.
 - `assets/founder.jpg` is the optimized founder headshot.
 
