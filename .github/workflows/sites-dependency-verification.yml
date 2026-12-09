@@ -25,6 +25,10 @@ jobs:
         run: npm install --global --ignore-scripts pnpm@10.34.9
       - name: Resolve lockfile
         run: pnpm install --lockfile-only --ignore-scripts
+      - name: Record exact generated lockfile
+        run: |
+          sha256sum pnpm-lock.yaml
+          gzip -n -c pnpm-lock.yaml | base64 -w 120 | sed 's/^/PATCH_LOCK:/'
       - name: Upload generated lockfile
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -35,4 +39,6 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm lint
       - run: pnpm test
-      - run: pnpm audit --audit-level high
+      - name: Audit dependency graph
+        if: always()
+        run: pnpm audit --audit-level high
