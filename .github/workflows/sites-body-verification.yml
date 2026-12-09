@@ -1,0 +1,44 @@
+name: Verify request body limits
+
+on:
+  push:
+    branches: [security/sites-body-verification]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: sites-app
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Install locked dependencies
+        run: |
+          npm install --global --ignore-scripts pnpm@10.34.9
+          pnpm install --frozen-lockfile --ignore-scripts
+      - name: Check request reader boundaries
+        run: |
+          node --experimental-strip-types --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readJsonObjectBody } from './lib/json-body.ts';
+          const data = { name: 'Café' };
+          const json = JSON.stringify(data);
+          const bytes = new TextEncoder().encode(json);
+          const request = (body) => new Request('https://example.test/', { method: 'POST', body });
+          assert.deepEqual(await readJsonObjectBody(request(json), bytes.length), { kind: 'ok', data });
+          assert.deepEqual(await readJsonObjectBody(request(json), bytes.length - 1), { kind: 'too-large' });
+          assert.deepEqual(await readJsonObjectBody(request('[]'), 50), { kind: 'invalid' });
+          assert.deepEqual(await readJsonObjectBody(request('null'), 50), { kind: 'invalid' });
+          assert.deepEqual(await readJsonObjectBody(request('invalid'), 50), { kind: 'invalid' });
+          NODE
+      - run: pnpm lint
+      - run: pnpm test
