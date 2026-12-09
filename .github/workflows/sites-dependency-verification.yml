@@ -22,9 +22,14 @@ jobs:
         with:
           node-version: "22"
       - name: Install package manager
-        run: npm install --global --ignore-scripts pnpm@10.34.9
+        run: npm install --global --ignore-scripts pnpm@11.29.0
       - name: Resolve lockfile
-        run: pnpm install --lockfile-only --ignore-scripts
+        run: |
+          pnpm install --lockfile-only --ignore-scripts
+          pnpm update --depth 100 --lockfile-only --ignore-scripts
+          if ! pnpm audit --fix update --json > /tmp/patch-attempt.json; then
+            echo "Some findings still require manual dependency review."
+          fi
       - name: Record exact generated lockfile
         run: |
           sha256sum pnpm-lock.yaml
@@ -41,4 +46,20 @@ jobs:
       - run: pnpm test
       - name: Audit dependency graph
         if: always()
-        run: pnpm audit --audit-level high
+        run: |
+          pnpm audit --json > /tmp/sites-audit.json || true
+          node --input-type=commonjs <<'NODE'
+          const { advisories, metadata, error } = require('/tmp/sites-audit.json');
+          if (error || !metadata || !advisories) {
+            throw new Error('Could not retrieve the audit report.');
+          }
+          console.log("PATCH_AUDIT_META:" + JSON.stringify(metadata.vulnerabilities));
+          for (const a of Object.values(advisories)) {
+            console.log("PATCH_AUDIT:" + JSON.stringify({
+              name: a.module_name, severity: a.severity, url: a.url,
+              vulnerable: a.vulnerable_versions, patched: a.patched_versions,
+              paths: a.findings?.flatMap(f => f.paths ?? [])
+            }));
+          }
+          if (Object.keys(advisories).length > 0) process.exitCode = 1;
+          NODE
