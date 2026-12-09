@@ -1,38 +1,27 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { preview } from "vite";
 
 const projectRoot = new URL("../", import.meta.url);
 
-async function fetchAsset(request) {
-  const pathname = new URL(request.url).pathname.replace(/^\//, "");
-  try {
-    const body = await readFile(new URL(`dist/client/${pathname}`, projectRoot));
-    return new Response(body, { status: 200 });
-  } catch {
-    return new Response("Not found", { status: 404 });
-  }
+async function render(t) {
+  const server = await preview({
+    root: fileURLToPath(projectRoot),
+    logLevel: "error",
+    preview: { host: "127.0.0.1", port: 0, strictPort: true },
+  });
+  t.after(() => server.close());
+
+  const { port } = server.httpServer.address();
+  return fetch(`http://127.0.0.1:${port}/`, {
+    headers: { accept: "text/html" },
+  });
 }
 
-async function render(pathname = "/") {
-  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
-  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
-  const { default: worker } = await import(workerUrl.href);
-
-  return worker.fetch(
-    new Request(`https://sentinel-keep-cybersecurity.cyberjon.chatgpt.site${pathname}`, {
-      headers: { accept: "text/html" },
-    }),
-    { ASSETS: { fetch: fetchAsset } },
-    {
-      waitUntil() {},
-      passThroughOnException() {},
-    },
-  );
-}
-
-test("server-renders the complete mirrored Sentinel Keep site at the root", async () => {
-  const response = await render();
+test("server-renders the complete mirrored Sentinel Keep site at the root", async (t) => {
+  const response = await render(t);
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
