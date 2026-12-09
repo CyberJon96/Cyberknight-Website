@@ -24,12 +24,7 @@ jobs:
       - name: Install package manager
         run: npm install --global --ignore-scripts pnpm@11.29.0
       - name: Resolve lockfile
-        run: |
-          pnpm install --lockfile-only --ignore-scripts
-          pnpm update --depth 100 --lockfile-only --ignore-scripts
-          if ! pnpm audit --fix update --json > /tmp/patch-attempt.json; then
-            echo "Some findings still require manual dependency review."
-          fi
+        run: pnpm install --lockfile-only --ignore-scripts
       - name: Record exact generated lockfile
         run: |
           sha256sum pnpm-lock.yaml
@@ -42,6 +37,23 @@ jobs:
           retention-days: 1
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Check request reader boundaries
+        run: |
+          node --experimental-strip-types --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readJsonObjectBody } from './lib/json-body.ts';
+          const data = { name: 'Café' };
+          const json = JSON.stringify(data);
+          const bytes = new TextEncoder().encode(json);
+          const request = (body) => new Request('https://example.test/', { method: 'POST', body });
+          assert.deepEqual(await readJsonObjectBody(request(json), bytes.length), { kind: 'ok', data });
+          assert.deepEqual(await readJsonObjectBody(request(json), bytes.length - 1), { kind: 'too-large' });
+          assert.deepEqual(await readJsonObjectBody(request('[]'), 50), { kind: 'invalid' });
+          assert.deepEqual(await readJsonObjectBody(request('null'), 50), { kind: 'invalid' });
+          assert.deepEqual(await readJsonObjectBody(request('invalid'), 50), { kind: 'invalid' });
+          NODE
+      - name: Verify migration generator
+        run: pnpm db:generate --name dependency-verification
       - run: pnpm lint
       - run: pnpm test
       - name: Audit dependency graph

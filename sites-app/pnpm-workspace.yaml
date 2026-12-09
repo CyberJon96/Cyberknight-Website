@@ -1,0 +1,5 @@
+overrides:
+  # Drizzle Kit still pulls an exact esbuild pin through its legacy loader.
+  "@esbuild-kit/core-utils>esbuild": "0.25.12"
+  # Satori pins an affected patch release in the compiled image stack.
+  "satori>fflate": "0.7.5"

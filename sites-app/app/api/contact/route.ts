@@ -1,6 +1,7 @@
 import { and, count, eq, gte } from "drizzle-orm";
 import { getDb } from "@/db";
 import { leadRequests } from "@/db/schema";
+import { readJsonObjectBody } from "@/lib/json-body";
 import { sendLeadEmail } from "@/lib/email";
 import { cleanOptionalText, cleanText, getRequestContext } from "@/lib/request-context";
 
@@ -11,13 +12,15 @@ export async function POST(request: Request) {
   if (origin && origin !== new URL(request.url).origin) {
     return Response.json({ error: "Origin not allowed." }, { status: 403 });
   }
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > 40_000) {
-    return Response.json({ error: "Request is too large." }, { status: 413 });
-  }
-
   try {
-    const payload = (await request.json()) as Record<string, unknown>;
+    const body = await readJsonObjectBody(request, 40_000);
+    if (body.kind === "too-large") {
+      return Response.json({ error: "Request is too large." }, { status: 413 });
+    }
+    if (body.kind === "invalid") {
+      return Response.json({ error: "Invalid JSON request." }, { status: 400 });
+    }
+    const payload = body.data;
 
     // Quietly accept bot-filled honeypots without creating a lead.
     if (cleanText(payload.websiteConfirm, 200)) {
