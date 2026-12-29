@@ -1,4 +1,5 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { extractCanonicalBody } from "./canonical-body.mjs";
 
 const sourceRoot = new URL("../../", import.meta.url);
 const publicRoot = new URL("../public/", import.meta.url);
@@ -12,15 +13,7 @@ for (const directory of ["assets", "css", "js"]) {
 }
 
 const sourceHtml = await readFile(new URL("index.html", sourceRoot), "utf8");
-const bodyMatch = sourceHtml.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-
-if (!bodyMatch) {
-  throw new Error("Unable to extract the canonical site body from index.html");
-}
-
-const siteBodyHtml = bodyMatch[1]
-  .replace(/<script\s+src=["']js\/main\.js["']><\/script>\s*/i, "")
-  .trim();
+const siteBodyHtml = extractCanonicalBody(sourceHtml);
 
 await writeFile(
   new URL("../app/generated-site.ts", import.meta.url),

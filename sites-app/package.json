@@ -10,7 +10,7 @@
     "dev": "pnpm run sync:static && WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext dev",
     "build": "pnpm run sync:static && WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext build",
     "start": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext start",
-    "test": "pnpm run build && node --test tests/rendered-html.test.mjs",
+    "test": "node --test tests/canonical-body.test.mjs tests/analytics-ids.test.mjs && pnpm run build && node --test tests/rendered-html.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate"
   },
