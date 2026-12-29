@@ -110,22 +110,38 @@
   var doNotTrack = navigator.doNotTrack === "1" || window.doNotTrack === "1";
   var analyticsUrl = "/api/analytics";
 
-  function getOrCreateId(storage, key) {
+  function createAnalyticsId() {
     try {
-      var existing = storage.getItem(key);
-      if (existing) return existing;
-      var created = typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID()
-        : "sk-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
-      storage.setItem(key, created);
-      return created;
+      var secureCrypto = window.crypto;
+      if (!secureCrypto) return "";
+      if (typeof secureCrypto.randomUUID === "function") return secureCrypto.randomUUID();
+      if (typeof secureCrypto.getRandomValues !== "function") return "";
+      var bytes = new Uint8Array(16);
+      secureCrypto.getRandomValues(bytes);
+      return "sk-" + Array.prototype.map.call(bytes, function (value) {
+        return value.toString(16).padStart(2, "0");
+      }).join("");
     } catch {
-      return "sk-session-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      return "";
     }
   }
 
-  var sessionId = getOrCreateId(window.sessionStorage, "sentinelKeepSessionId");
-  var visitorId = doNotTrack ? "" : getOrCreateId(window.localStorage, "sentinelKeepVisitorId");
+  function getOrCreateId(storageName, key) {
+    var storage;
+    try {
+      storage = window[storageName];
+      var existing = storage.getItem(key);
+      if (existing) return existing;
+    } catch { /* Storage can be disabled by browser privacy settings. */ }
+    var created = createAnalyticsId();
+    try {
+      if (storage && created) storage.setItem(key, created);
+    } catch { /* Use the in-memory identifier when persistence is unavailable. */ }
+    return created;
+  }
+
+  var sessionId = getOrCreateId("sessionStorage", "sentinelKeepSessionId");
+  var visitorId = doNotTrack ? "" : getOrCreateId("localStorage", "sentinelKeepVisitorId");
   var query = new URLSearchParams(window.location.search);
   var connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
 
@@ -157,7 +173,7 @@
   }
 
   function track(eventType, detail) {
-    if (!isHosted) return;
+    if (!isHosted || !sessionId) return;
     var body = JSON.stringify(analyticsPayload(eventType, detail));
     if (navigator.sendBeacon) {
       navigator.sendBeacon(analyticsUrl, new Blob([body], { type: "application/json" }));
